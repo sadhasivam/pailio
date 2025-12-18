@@ -1,0 +1,102 @@
+services:
+  minio:
+    # tested image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
+    image: quay.io/minio/minio 
+    container_name: minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=pailiodev
+      - MINIO_ROOT_PASSWORD=pailiodev
+    networks:
+      - pailio-network  
+    volumes:
+      - minio-data:/data
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  azurite:
+    # tested: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: azurite
+    command: >
+      azurite
+      --blobHost 0.0.0.0
+      --location /data
+      --debug /data/debug.log
+    ports:
+      - "10000:10000" # Blob
+    networks:
+      - pailio-network      
+    volumes:
+      - azurite-data:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "10000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  localstack:
+      # tested: localstack/localstack:4.12.0
+      image: localstack/localstack
+      container_name: localstack
+      ports:
+        - "4566:4566" # LocalStack edge port (S3, etc.)
+        - "4510-4559:4510-4559" # external services port range
+      environment:
+        - SERVICES=s3
+        - DEBUG=${DEBUG:-1}
+        - AWS_DEFAULT_REGION=us-east-1
+        - AWS_ACCESS_KEY_ID=pailiodev
+        - AWS_SECRET_ACCESS_KEY=pailiodev
+      networks:
+        - pailio-network        
+      volumes:
+        - localstack-data:/var/lib/localstack
+        - /var/run/docker.sock:/var/run/docker.sock
+      healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+  # azuriteui:
+  #   image: ghcr.io/adrianhall/azurite-ui:1.0.0
+  #   container_name: azurite-ui
+  #   hostname: azurite-ui
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:8080"  # Only expose UI
+  #   depends_on:
+  #     azurite:
+  #       condition: service_healthy
+  #   networks:
+  #     - pailio-network
+  #   volumes:
+  #     - azurite-ui-data:/app/data  # Persist SQLite cache database
+  #   environment:
+  #     # Connection string pointing to internal Azurite service
+  #     - ConnectionStrings__Azurite=DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+  #     - ConnectionStrings__CacheDatabase=Data Source=/app/data/cache.db;Mode=ReadWriteCreate;Cache=Shared;Foreign Keys=True;
+  #     - ASPNETCORE_ENVIRONMENT=Production
+  #     - ASPNETCORE_URLS=http://+:8080
+  #   healthcheck:
+  #     test: ["CMD", "curl", "--fail", "http://localhost:8080/api/health"]
+  #     interval: 30s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 15s
+
+networks:
+  pailio-network:
+    driver: bridge
+    name: pailio-network
+
+volumes:
+  minio-data:
+  azurite-data:
+  localstack-data:
+  azurite-ui-data:

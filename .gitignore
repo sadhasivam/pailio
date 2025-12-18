@@ -1,0 +1,101 @@
+################################
+# macOS
+################################
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Icon must end with two \r
+Icon
+
+# Thumbnails
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+################################
+# Go
+################################
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Build artifacts
+/bin/
+/dist/
+/build/
+/target/
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Coverage
+*.cover
+coverage.out
+
+# Profiling
+*.pprof
+
+################################
+# Go modules / tools
+################################
+# Vendor (enable ONLY if you vendor deps)
+# /vendor/
+
+# Tooling
+.golangci.yml
+.golangci.yaml
+.golangci.cache/
+
+################################
+# IDEs & Editors
+################################
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# JetBrains (GoLand, IntelliJ)
+.idea/
+*.iml
+
+# Vim
+*.swp
+*.swo
+
+################################
+# Logs & runtime
+################################
+*.log
+*.tmp
+*.pid
+
+################################
+# Environment & secrets
+################################
+.env
+.env.*
+!.env.example
+
+################################
+# OS / Misc
+################################
+*.bak
+*.old
+*.orig
+
+
+pailio-a4e2ffa6d407.json
